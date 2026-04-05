@@ -1,0 +1,447 @@
+
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>أكاديمية المستقبل - نسخة المتصفح</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* --- استيراد الخط --- */
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        
+        /* --- المتغيرات اللونية للتصميم الملكي --- */
+        :root {
+            --royal-gold: #fde047;
+            --royal-gold-dark: #eab308;
+            --royal-blue: #1e1b4b;
+            --royal-blue-light: #312e75;
+            --royal-red: #ef4444;
+            --royal-red-dark: #b91c1c;
+            --night-sky: #020617;
+        }
+
+        /* --- التصميم الأساسي للجسم --- */
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top, var(--royal-blue), var(--night-sky));
+            color: white;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- شاشة الدخول والترحيب --- */
+        #welcome-screen {
+            position: fixed; inset: 0;
+            background: radial-gradient(circle, var(--royal-blue), var(--night-sky));
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 2000; text-align: center;
+            transition: opacity 0.5s ease-out;
+        }
+        .academy-title {
+            font-size: clamp(2.5rem, 10vw, 4rem); font-weight: 900;
+            color: var(--royal-gold);
+            text-shadow: 0 0 15px var(--royal-gold), 0 0 30px var(--royal-gold-dark);
+            letter-spacing: 2px;
+        }
+        .supervisor-title { font-size: 1.2rem; margin-top: 25px; border-top: 2px solid var(--royal-gold); padding-top: 15px;}
+        .supervisor-name { font-size: 1.8rem; font-weight: 900; color: var(--royal-gold); }
+        .enter-btn {
+            background: linear-gradient(to bottom, var(--royal-gold), var(--royal-gold-dark));
+            color: var(--royal-blue); padding: 15px 60px; border-radius: 50px;
+            font-size: 1.8rem; font-weight: 900; cursor: pointer; border: 4px solid white;
+            box-shadow: 0 10px 30px rgba(250, 204, 21, 0.4); margin-top: 30px;
+            transition: transform 0.2s;
+        }
+        .enter-btn:hover { transform: scale(1.05); }
+
+        /* --- شاشة التطبيق الرئيسية --- */
+        #app-screen {
+            display: none; flex-direction: column; height: 100dvh;
+            padding: 10px; box-sizing: border-box; gap: 8px;
+            opacity: 0; transition: opacity 0.5s ease-in;
+        }
+        .header-bar {
+            background: rgba(0, 0, 0, 0.2); backdrop-filter: blur(5px);
+            padding: 8px 15px; border-radius: 15px;
+            border-bottom: 2px solid var(--royal-gold);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        
+        /* --- شبكة الحروف (تعديل لصفين وتصميم ملكي) --- */
+        .letters-grid {
+            display: grid; 
+            grid-template-columns: repeat(13, 1fr); /* 13 عمود لصفين (26 حرف) */
+            gap: 5px;
+            background: rgba(0,0,0,0.2); 
+            border: 2px solid var(--royal-gold); /* إطار ذهبي */
+            border-radius: 12px; 
+            padding: 6px;
+            box-shadow: 0 0 10px rgba(253, 224, 71, 0.2); /* توهج خفيف */
+        }
+        .letter-btn {
+            aspect-ratio: 1; 
+            background: linear-gradient(to bottom, var(--royal-blue-light), var(--royal-blue));
+            color: #fff; 
+            border-radius: 8px; /* مربعات بزوايا ناعمة */
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; font-weight: 900; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        /* تأثير التحويم */
+        .letter-btn:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            border-color: var(--royal-gold);
+        }
+        /* الحالة النشطة (عند الضغط) */
+        .letter-btn.active {
+            background: linear-gradient(to bottom, var(--royal-gold), var(--royal-gold-dark)); 
+            color: black; /* لون النص يصبح أسود للتباين */
+            transform: scale(1.05); 
+            box-shadow: 0 0 15px var(--royal-gold);
+            border-color: white;
+            z-index: 10;
+        }
+
+        /* --- منطقة المحتوى المركزية --- */
+        .content-area {
+            flex: 1; display: flex; flex-direction: column; align-items: center;
+            justify-content: space-evenly; background: rgba(0,0,0,0.2);
+            border-radius: 20px; padding: 10px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .word-title {
+            font-size: clamp(2rem, 6vh, 4rem); font-weight: 900; color: var(--royal-gold);
+            text-transform: uppercase; letter-spacing: 5px;
+            text-shadow: 0 0 10px var(--royal-gold-dark);
+        }
+        .emoji-display { 
+            font-size: clamp(4rem, 15vh, 8rem); transition: transform 0.3s;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+        }
+        .emoji-display:hover { transform: scale(1.1) rotate(5deg); }
+        
+        .sentence-container {
+            width: 100%; max-width: 500px; background: rgba(0,0,0,0.4);
+            border: 2px solid var(--royal-gold); border-radius: 15px; padding: 15px;
+            text-align: center; display: flex; flex-direction: column; gap: 8px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        .sentence-line { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .sentence-text { flex: 1; }
+        .eng-text { font-size: clamp(1.2rem, 3vh, 1.8rem); font-weight: 800; color: white; }
+        .arb-text { font-size: clamp(1rem, 2.5vh, 1.5rem); font-weight: 700; color: var(--royal-gold); }
+        .speak-sentence-btn {
+            background: rgba(255, 255, 255, 0.1); border-radius: 50%;
+            width: 35px; height: 35px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .speak-sentence-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+        /* --- منطقة أزرار التحكم السفلية --- */
+        .footer-actions { display: flex; gap: 10px; align-items: center; height: 70px; }
+        .nav-arrow {
+            width: 50px; height: 50px; background: rgba(0,0,0,0.2);
+            border: 2px solid var(--royal-gold); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; cursor: pointer; transition: all 0.2s;
+        }
+        .nav-arrow:hover { background: rgba(253, 224, 71, 0.2); transform: scale(1.1); }
+        .btn-speak {
+            flex: 1; height: 65px;
+            background: linear-gradient(to bottom, var(--royal-red), var(--royal-red-dark));
+            border-radius: 30px; border: 3px solid white; font-size: 1.5rem; font-weight: 900;
+            color: white; display: flex; align-items: center; justify-content: center; gap: 10px;
+            cursor: pointer; box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+            transition: all 0.2s;
+        }
+        .btn-speak:hover { transform: translateY(-2px); }
+        
+        .btn-speak.loading, .speak-sentence-btn.loading { 
+            opacity: 0.6; 
+            pointer-events: none; 
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة الترحيب -->
+    <div id="welcome-screen">
+        <h1 class="academy-title">FUTURE ACADEMY</h1>
+        <div class="supervisor-title">
+            <p>بإشراف الأستاذ:</p>
+            <p class="supervisor-name">مصطفى عبد العال دحروج</p>
+        </div>
+        <button class="enter-btn" onclick="startApp()">ابدأ التعلم 🚀</button>
+    </div>
+
+    <!-- شاشة التطبيق -->
+    <div id="app-screen">
+        <header class="header-bar">
+            <div style="font-weight: 900; color: var(--royal-gold);">👑 الأكاديمية الملكية</div>
+            <button onclick="exitApp()" class="bg-red-700 hover:bg-red-600 px-3 py-1 rounded-lg text-sm font-bold border-2 border-white">خروج</button>
+        </header>
+
+        <div class="letters-grid" id="lettersGrid"></div>
+
+        <main class="content-area">
+            <div id="wordDisplay" class="word-title">APPLE</div>
+            <div id="emojiDisplay" class="emoji-display">🍎</div>
+            
+            <div class="sentence-container">
+                <div class="sentence-line">
+                    <div class="speak-sentence-btn" id="speakEngBtn" onclick="speakPart('english')">🔊</div>
+                    <span id="engSentence" class="eng-text sentence-text">I like to eat a red apple.</span>
+                </div>
+                <div class="sentence-line">
+                    <div class="speak-sentence-btn" id="speakArbBtn" onclick="speakPart('arabic')">🔊</div>
+                    <span id="arbSentence" class="arb-text sentence-text">أنا أحب أكل تفاحة حمراء.</span>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer-actions">
+            <div class="nav-arrow" onclick="navigate(-1)">➡️</div>
+            <button id="teacherBtn" class="btn-speak" onclick="speakPart('teacher')">
+                <span>👩‍🏫</span> شرح المعلمة
+            </button>
+            <div class="nav-arrow" onclick="navigate(1)">⬅️</div>
+        </footer>
+    </div>
+
+    <script>
+        // --- البيانات ---
+        const data = {
+            'A': { word: 'APPLE', emoji: '🍎', s: 'I like to eat a red apple.', t: 'أنا أحب أكل تفاحة حمراء.', t_word: 'تفاحة' },
+            'B': { word: 'BEAR', emoji: '🐻', s: 'The bear is very strong.', t: 'الدب قوي جداً.', t_word: 'دب' },
+            'C': { word: 'CAT', emoji: '🐱', s: 'The cat sleeps on the mat.', t: 'القطة تنام على السجادة.', t_word: 'قطة' },
+            'D': { word: 'DOG', emoji: '🐶', s: 'The dog is my best friend.', t: 'الكلب هو صديقي المفضل.', t_word: 'كلب' },
+            'E': { word: 'EGG', emoji: '🥚', s: 'I eat an egg for breakfast.', t: 'أنا آكل بيضة في الإفطار.', t_word: 'بيضة' },
+            'F': { word: 'FISH', emoji: '🐟', s: 'The fish swims in the sea.', t: 'السمكة تسبح في البحر.', t_word: 'سمكة' },
+            'G': { word: 'GIRAFFE', emoji: '🦒', s: 'The giraffe is very tall.', t: 'الزرافة طويلة جداً.', t_word: 'زرافة' },
+            'H': { word: 'HORSE', emoji: '🐎', s: 'The horse runs very fast.', t: 'الحران يجري بسرعة كبيرة.', t_word: 'حصان' },
+            'I': { word: 'ICE CREAM', emoji: '🍦', s: 'I love cold ice cream.', t: 'أنا أحب المثلجات الباردة.', t_word: 'مثلجات' },
+            'J': { word: 'JAR', emoji: '🫙', s: 'Put the jam in the jar.', t: 'ضع المربى في البرطمان.', t_word: 'برطمان' },
+            'K': { word: 'KITE', emoji: '🪁', s: 'The kite flies high.', t: 'الطائرة الورقية تطير عالياً.', t_word: 'طائرة ورقية' },
+            'L': { word: 'LION', emoji: '🦁', s: 'The lion is the king.', t: 'الأسد هو الملك.', t_word: 'أسد' },
+            'M': { word: 'MONKEY', emoji: '🐒', s: 'The monkey loves bananas.', t: 'القرد يحب الموز.', t_word: 'قرد' },
+            'N': { word: 'NOSE', emoji: '👃', s: 'I smell with my nose.', t: 'أنا أشم بأنفي.', t_word: 'أنف' },
+            'O': { word: 'ORANGE', emoji: '🍊', s: 'The orange is juicy.', t: 'البرتقالة مليئة بالعصير.', t_word: 'برتقالة' },
+            'P': { word: 'PEN', emoji: '🖊️', s: 'I write with my pen.', t: 'أنا أكتب بقلمي.', t_word: 'قلم' },
+            'Q': { word: 'QUEEN', emoji: '👸', s: 'The queen lives in a palace.', t: 'الملكة تعيش في قصر.', t_word: 'ملكة' },
+            'R': { word: 'RABBIT', emoji: '🐰', s: 'The rabbit hops fast.', t: 'الأرنب يقفز بسرعة.', t_word: 'أرنب' },
+            'S': { word: 'SUN', emoji: '☀️', s: 'The sun is bright today.', t: 'الشمس مشرقة اليوم.', t_word: 'شمس' },
+            'T': { word: 'TIGER', emoji: '🐯', s: 'The tiger has stripes.', t: 'النمر لديه خطوط.', t_word: 'نمر' },
+            'U': { word: 'UMBRELLA', emoji: '☂️', s: 'Open the umbrella.', t: 'افتح المظلة.', t_word: 'مظلة' },
+            'V': { word: 'VAN', emoji: '🚐', s: 'The van is big.', t: 'الشاحنة كبيرة.', t_word: 'شاحنة' },
+            'W': { word: 'WATCH', emoji: '⌚', s: 'Look at my new watch.', t: 'انظر إلى ساعتي الجديدة.', t_word: 'ساعة' },
+            'X': { word: 'XYLOPHONE', emoji: '🎹', s: 'I play the xylophone.', t: 'أنا أعزف على الإكسيليفون.', t_word: 'إكسيليفون' },
+            'Y': { word: 'YOYO', emoji: '🪀', s: 'The yoyo goes up and down.', t: 'اليويو يصعد وينزل.', t_word: 'يويو' },
+            'Z': { word: 'ZEBRA', emoji: '🦓', s: 'The zebra is black and white.', t: 'الحمار الوحشي أسود وأبيض.', t_word: 'حمار وحشي' }
+        };
+        
+        const state = {
+            currentLetter: 'A',
+            keys: Object.keys(data),
+            isSpeaking: false,
+            voices: []
+        };
+
+        // --- تحميل الأصوات ---
+        function loadVoices() {
+            state.voices = window.speechSynthesis.getVoices();
+        }
+        loadVoices();
+        if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        // --- دالة النطق (مع محاولة تعديل النبرة) ---
+        function speakTextWithBrowser(text, lang, onEndCallback) {
+            if (state.isSpeaking) {
+                window.speechSynthesis.cancel();
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+
+            // محاولة اختيار صوت أنثى
+            // ملاحظة: المتصفحات المختلفة لديها أسماء أصوات مختلفة، نحاول اختيار الأكثر شيوعاً
+            let voice = state.voices.find(v => v.lang.startsWith(lang) && (v.name.includes('Female') || v.name.includes('Google') || v.name.includes('Samantha')));
+            
+            // إذا لم نجد صوتاً محدداً، نستخدم أي صوت متاح للغة
+            if (!voice) {
+                voice = state.voices.find(v => v.lang.startsWith(lang));
+            }
+
+            if (voice) {
+                utterance.voice = voice;
+            }
+
+            // تعديل النبرة والسرعة لتكون "مرحة"
+            utterance.pitch = 1.2; // رفع النبرة قليلاً
+            utterance.rate = 1.0;  // سرعة طبيعية
+
+            utterance.onstart = () => {
+                state.isSpeaking = true;
+                if(onEndCallback) onEndCallback(true);
+            };
+
+            utterance.onend = () => {
+                state.isSpeaking = false;
+                if(onEndCallback) onEndCallback(false);
+            };
+            
+            utterance.onerror = (e) => {
+                console.error("Speech synthesis error:", e);
+                state.isSpeaking = false;
+                if(onEndCallback) onEndCallback(false);
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // --- بدء التطبيق ---
+        function startApp() {
+            document.getElementById('welcome-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('welcome-screen').style.display = 'none';
+                const appScreen = document.getElementById('app-screen');
+                appScreen.style.display = 'flex';
+                setTimeout(() => appScreen.style.opacity = '1', 50);
+                playWelcomeMessage();
+            }, 500);
+        }
+        
+        // --- الخروج من التطبيق ---
+        function exitApp() {
+            window.speechSynthesis.cancel();
+            const appScreen = document.getElementById('app-screen');
+            appScreen.style.opacity = '0';
+            setTimeout(() => {
+                appScreen.style.display = 'none';
+                const welcomeScreen = document.getElementById('welcome-screen');
+                welcomeScreen.style.display = 'flex';
+                setTimeout(() => welcomeScreen.style.opacity = '1', 50);
+            }, 500);
+        }
+
+        // --- تهيئة شبكة الحروف (صفين) ---
+        function init() {
+            const grid = document.getElementById('lettersGrid');
+            state.keys.forEach(key => {
+                const btn = document.createElement('div');
+                btn.className = 'letter-btn';
+                btn.id = `btn-${key}`;
+                btn.innerText = key;
+                btn.onclick = () => { 
+                    state.currentLetter = key;
+                    updateContent(); 
+                };
+                grid.appendChild(btn);
+            });
+            updateContent();
+        }
+
+        // --- تحديث المحتوى ---
+        function updateContent() {
+            const item = data[state.currentLetter];
+            document.getElementById('wordDisplay').innerText = item.word;
+            document.getElementById('emojiDisplay').innerText = item.emoji;
+            document.getElementById('engSentence').innerText = item.s;
+            document.getElementById('arbSentence').innerText = item.t;
+            
+            document.querySelectorAll('.letter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${state.currentLetter}`).classList.add('active');
+            
+            window.speechSynthesis.cancel();
+            setLoadingState(null, false);
+        }
+
+        // --- التنقل ---
+        function navigate(direction) {
+            let currentIndex = state.keys.indexOf(state.currentLetter);
+            let newIndex = currentIndex + direction;
+            if (newIndex < 0) newIndex = state.keys.length - 1;
+            if (newIndex >= state.keys.length) newIndex = 0;
+            state.currentLetter = state.keys[newIndex];
+            updateContent();
+        }
+
+        // --- تشغيل جزء معين (شرح، إنجليزي، عربي) ---
+        function speakPart(part) {
+            if (state.isSpeaking) return;
+
+            const item = data[state.currentLetter];
+            let textToSpeak = '';
+            let lang = 'en-US';
+            
+            switch (part) {
+                case 'teacher':
+                    // شرح المعلمة: نطق الحرف، الكلمة، والجملة
+                    textToSpeak = `Let's learn the letter ${state.currentLetter}. ${item.word} means ${item.t_word}. The full sentence is: ${item.t}`;
+                    lang = 'ar-SA';
+                    break;
+                case 'english':
+                    textToSpeak = item.s;
+                    lang = 'en-US';
+                    break;
+                case 'arabic':
+                    textToSpeak = item.t;
+                    lang = 'ar-SA';
+                    break;
+            }
+
+            const buttonIdMap = { teacher: 'teacherBtn', english: 'speakEngBtn', arabic: 'speakArbBtn' };
+            const btnId = buttonIdMap[part];
+            
+            speakTextWithBrowser(textToSpeak, lang, (isSpeaking) => {
+                setLoadingState(btnId, isSpeaking);
+            });
+        }
+
+        // --- رسالة الترحيب (باسم الأستاذ) ---
+        function playWelcomeMessage() {
+            const welcomeAr = "أهلاً بكم يا أبطال في أكاديمية الأستاذ مصطفى عبد العال دحروج";
+            const welcomeEn = "Welcome champions to Professor Mustafa Abdel Al Dahrouj Academy";
+
+            // نطق العبارة العربية أولاً
+            speakTextWithBrowser(welcomeAr, 'ar-SA', (isSpeakingAr) => {
+                if (!isSpeakingAr) {
+                    // بعد الانتهاء من العربية، نطق الإنجليزية
+                    setTimeout(() => {
+                        speakTextWithBrowser(welcomeEn, 'en-US', () => {});
+                    }, 500);
+                }
+            });
+        }
+        
+        // --- حالة التحميل للأزرار ---
+        function setLoadingState(btnId, isLoading) {
+            if (btnId) {
+                document.getElementById(btnId)?.classList.toggle('loading', isLoading);
+            } else {
+                ['teacherBtn', 'speakEngBtn', 'speakArbBtn'].forEach(id => {
+                    document.getElementById(id)?.classList.remove('loading');
+                });
+            }
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>
